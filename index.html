@@ -1,46 +1,135 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2026 LNGSHOT PLAYER</title>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
       background-color: #3a3a3a;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      font-family: "Gulim", "Dotum", sans-serif;
+      font-family: "MS Sans Serif", Tahoma, "Malgun Gothic", sans-serif;
+      overflow: hidden;
+    }
+
+    /* 윈도우 95 전체 프레임 */
+    .win95-window {
+      width: 92vw;
+      max-width: 900px;
+      background-color: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #000000;
+      border-bottom: 2px solid #000000;
+      box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+      padding: 3px;
+    }
+
+    /* 상단 파란 타이틀 바 */
+    .title-bar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .title-bar-text {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-bar-controls {
+      display: flex;
+      gap: 2px;
+    }
+
+    .title-bar-controls button {
+      width: 16px;
+      height: 14px;
+      background: #c0c0c0;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1;
+      cursor: default;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 상단 메뉴 바 (File Edit Search Help) */
+    .menu-bar {
+      display: flex;
+      gap: 14px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: #000;
+    }
+
+    .menu-bar span {
+      cursor: default;
+    }
+
+    .menu-bar span::first-letter {
+      text-decoration: underline;
+    }
+
+    /* 메인 화면 영역 (배경 + 멤버 누끼) */
+    .player-content {
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
     }
 
     .player-wrapper {
       position: relative;
       width: 100%;
-      max-width: 800px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
     }
 
-    .player-wrapper img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .member-layer {
+    .bg-layer {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.25s ease, opacity 0.25s ease;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
     }
 
-
-    .member-layer:hover {
-      filter: drop-shadow(0 0 8px rgba(0, 0, 255, 0.8));
-      transform: scale(1.01);
+    /* 멤버 누끼 공통 스타일 */
+    .member-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
     }
 
     /* 마우스 올렸을 때 흰색 선 테두리 효과 */
@@ -52,6 +141,7 @@
         drop-shadow(0 -1px 0 #fff)
         drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
       transform: scale(1.01);
+      z-index: 9;
     }
 
     /* 선택된 상태: 나머지 멤버 흑백 처리 */
@@ -71,161 +161,183 @@
       z-index: 10;
     }
 
-    /* 영상 재생 팝업 */
-    .modal-overlay {
+    /* 영상 재생 팝업 창 */
+    .video-modal {
       display: none;
       position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      justify-content: center;
-      align-items: center;
-      z-index: 999;
-    }
-
-    .win95-modal {
-      width: 90%;
-      max-width: 480px;
-      background: #c0c0c0;
-      border-top: 2px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #000;
-      border-bottom: 2px solid #000;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90vw;
+      max-width: 720px;
+      background-color: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #000000;
+      border-bottom: 2px solid #000000;
       padding: 3px;
+      z-index: 100;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
     }
 
-    .win95-titlebar {
-      background: #000080;
-      color: #fff;
-      font-size: 13px;
-      font-weight: bold;
-      padding: 4px 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .win95-close {
-      background: #c0c0c0;
-      border-top: 2px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #000;
-      border-bottom: 2px solid #000;
-      width: 20px;
-      height: 18px;
-      font-size: 11px;
-      line-height: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .video-box {
-      padding: 8px;
-    }
-
-    .video-box video {
-      width: 100%;
-      background: #000;
+    .video-modal.show {
       display: block;
     }
 
-    .modal-controls {
-      margin-top: 8px;
+    .modal-body {
+      padding: 6px;
+      background: #000;
       display: flex;
-      justify-content: flex-end;
-      gap: 6px;
+      justify-content: center;
+      align-items: center;
     }
 
-    .win95-btn {
-      background: #c0c0c0;
-      border-top: 2px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #000;
-      border-bottom: 2px solid #000;
-      padding: 4px 12px;
-      font-size: 12px;
-      cursor: pointer;
+    .modal-body video {
+      width: 100%;
+      max-height: 70vh;
+      display: block;
+      outline: none;
+    }
+
+    .modal-close-btn {
+      cursor: pointer !important;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 99;
+    }
+
+    .modal-backdrop.show {
+      display: block;
     }
   </style>
 </head>
 <body>
 
-  <div class="player-wrapper" id="playerWrapper">
-    <img src="images/bg.png" alt="배경" />
-
-    <img src="images/lngshot_louis.png"  class="member-layer member-louis"  data-member="louis"  onclick="playRandom('louis')"  alt="루이" />
-    <img src="images/lngshot_woojin.png" class="member-layer member-woojin" data-member="woojin" onclick="playRandom('woojin')" alt="우진" />
-    <img src="images/lngshot_ryul.png"   class="member-layer member-ryul"   data-member="ryul"   onclick="playRandom('ryul')"   alt="률" />
-    <img src="images/lngshot_ohyul.png"  class="member-layer member-ohyul"  data-member="ohyul"  onclick="playRandom('ohyul')"  alt="오율" />
-  </div>
-
-  <div class="modal-overlay" id="videoModal">
-    <div class="win95-modal">
-      <div class="win95-titlebar">
-        <span id="modalTitle">PLAYING...</span>
-        <button class="win95-close" onclick="closeModal()">X</button>
+  <!-- 메인 윈도우 95 플레이어 -->
+  <div class="win95-window">
+    <div class="title-bar">
+      <div class="title-bar-text">
+        <span>2026 LNGSHOT PLAYER</span>
       </div>
-      <div class="video-box">
-        <video id="playerVideo" controls autoplay playsinline></video>
-        <div class="modal-controls">
-          <button class="win95-btn" onclick="playAnother()">다른 영상 랜덤재생</button>
-          <button class="win95-btn" onclick="closeModal()">닫기</button>
-        </div>
+      <div class="title-bar-controls">
+        <button>_</button>
+        <button>□</button>
+        <button>×</button>
+      </div>
+    </div>
+
+    <div class="menu-bar">
+      <span>File</span>
+      <span>Edit</span>
+      <span>Search</span>
+      <span>Help</span>
+    </div>
+
+    <div class="player-content">
+      <div class="player-wrapper" id="playerWrapper">
+        <!-- 배경 이미지 -->
+        <img src="images/bg.png" alt="배경" class="bg-layer">
+
+        <!-- 멤버 누끼 이미지 (파일명이 다르면 src를 수정하세요) -->
+        <img src="images/louis.png" alt="LOUIS" class="member-layer" data-member="louis">
+        <img src="images/woojin.png" alt="WOOJIN" class="member-layer" data-member="woojin">
+        <img src="images/ryul.png" alt="RYUL" class="member-layer" data-member="ryul">
+        <img src="images/ohyul.png" alt="OHYUL" class="member-layer" data-member="ohyul">
       </div>
     </div>
   </div>
 
+  <!-- 영상 재생 팝업 배경 & 창 -->
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="video-modal" id="videoModal">
+    <div class="title-bar">
+      <div class="title-bar-text" id="modalTitle">VIDEO PLAYER</div>
+      <div class="title-bar-controls">
+        <button class="modal-close-btn" id="closeModalBtn">×</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <video id="videoPlayer" controls playsinline></video>
+    </div>
+  </div>
+
   <script>
-    // 영상 개수에 맞게 목록만 추가/수정하시면 됩니다
+    // 멤버별 영상 목록 (videos 폴더 안의 실제 파일명과 똑같이 맞춰주세요!)
     const videoList = {
-      louis:  ["videos/louis_01.mp4",  "videos/louis_02.mp4"],
-      woojin: ["videos/woojin_01.mp4", "videos/woojin_02.mp4"],
-      ryul:   ["videos/ryul_01.mp4",   "videos/ryul_02.mp4"],
-      ohyul:  ["videos/ohyul_01.mp4",  "videos/ohyul_02.mp4"]
+      louis: [
+        "videos/louis_01.mp4",
+        "videos/louis_02.mp4"
+        "videos/louis_03.mp4"
+      ],
+      woojin: [
+        "videos/woojin_01.mp4",
+        "videos/woojin_02.mp4"
+        "videos/woojin_03.mp4"
+      ],
+      ryul: [
+        "videos/ryul_01.mp4",
+        "videos/ryul_02.mp4"
+        "videos/ryul_03.mp4"
+      ],
+      ohyul: [
+        "videos/ohyul_01.mp4",
+        "videos/ohyul_02.mp4"
+        "videos/ohyul_03.mp4"
+      ]
     };
 
-    const memberNames = {
-      louis: "루이 (LOUIS)",
-      woojin: "우진 (WOOJIN)",
-      ryul: "률 (RYUL)",
-      ohyul: "오율 (OHYUL)"
-    };
+    const playerWrapper = document.getElementById("playerWrapper");
+    const memberLayers = document.querySelectorAll(".member-layer");
+    const videoModal = document.getElementById("videoModal");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const closeModalBtn = document.getElementById("closeModalBtn");
 
-    let currentMember = null;
-    const wrapper = document.getElementById("playerWrapper");
-    const members = document.querySelectorAll(".member-layer");
-    const modal = document.getElementById("videoModal");
-    const video = document.getElementById("playerVideo");
-    const title = document.getElementById("modalTitle");
+    function closeVideoModal() {
+      videoPlayer.pause();
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+      videoModal.classList.remove("show");
+      modalBackdrop.classList.remove("show");
+      playerWrapper.classList.remove("has-active");
+      memberLayers.forEach(m => m.classList.remove("active"));
+    }
 
-    function playRandom(member) {
-      currentMember = member;
-      const list = videoList[member];
-      if (!list || list.length === 0) return;
+    memberLayers.forEach(layer => {
+      layer.addEventListener("click", () => {
+        const memberKey = layer.dataset.member;
+        const videos = videoList[memberKey];
 
-      wrapper.classList.add("has-active");
-      members.forEach(el => {
-        el.classList.toggle("active", el.dataset.member === member);
+        // 활성화 상태 표시 (선택 멤버 컬러 + 흰색 테두리, 나머지 흑백)
+        playerWrapper.classList.add("has-active");
+        memberLayers.forEach(m => m.classList.remove("active"));
+        layer.classList.add("active");
+
+        if (!videos || videos.length === 0) {
+          alert(memberKey.toUpperCase() + " 영상이 등록되지 않았습니다.");
+          return;
+        }
+
+        // 랜덤 영상 선택 및 재생
+        const randomIndex = Math.floor(Math.random() * videos.length);
+        const selectedVideo = videos[randomIndex];
+
+        modalTitle.textContent = memberKey.toUpperCase() + " - " + selectedVideo.split("/").pop();
+        videoPlayer.src = selectedVideo;
+        videoModal.classList.add("show");
+        modalBackdrop.classList.add("show");
+        videoPlayer.play().catch(() => {});
       });
+    });
 
-      const randomIndex = Math.floor(Math.random() * list.length);
-      video.src = list[randomIndex];
-      title.textContent = `${memberNames[member]} - RANDOM PLAY`;
-      modal.style.display = "flex";
-      video.play();
-    }
-
-    function playAnother() {
-      if (currentMember) playRandom(currentMember);
-    }
-
-    function closeModal() {
-      video.pause();
-      video.src = "";
-      modal.style.display = "none";
-
-      wrapper.classList.remove("has-active");
-      members.forEach(el => el.classList.remove("active"));
-    }
+    closeModalBtn.addEventListener("click", closeVideoModal);
+    modalBackdrop.addEventListener("click", closeVideoModal);
   </script>
 </body>
 </html>
