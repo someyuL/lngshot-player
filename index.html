@@ -21,7 +21,6 @@
       overflow: hidden;
     }
 
-    /* bg.png 원본 비율 그대로 사용하는 메인 컨테이너 */
     .player-wrapper {
       position: relative;
       width: 95vw;
@@ -29,7 +28,6 @@
       line-height: 0;
     }
 
-    /* 배경 이미지 (윈도우 95 프레임 포함) */
     .bg-layer {
       width: 100%;
       height: auto;
@@ -37,19 +35,20 @@
       pointer-events: none;
     }
 
-    /* 멤버 누끼 공통 스타일 */
+    /* 멤버 누끼 이미지: 잘림 없이 전체 표시, 클릭은 통과시킴 */
     .member-layer {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      cursor: pointer;
+      pointer-events: none;
       transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
     }
 
-    /* 마우스 올렸을 때 흰색 선 테두리 효과 */
-    .member-layer:hover {
+    /* 호버 또는 활성 시 흰색 선 테두리 */
+    .member-layer.hovered,
+    .member-layer.active {
       filter:
         drop-shadow(1px 0 0 #fff)
         drop-shadow(-1px 0 0 #fff)
@@ -60,24 +59,27 @@
       z-index: 9;
     }
 
-    /* 선택된 상태: 나머지 멤버 흑백 처리 */
-    .player-wrapper.has-active .member-layer:not(.active) {
+    /* 하나가 활성/호버된 상태일 때 나머지 흑백 처리 */
+    .player-wrapper.has-focus .member-layer:not(.hovered):not(.active) {
       filter: grayscale(100%) brightness(0.75);
       opacity: 0.85;
     }
 
-    /* 선택된 멤버: 흰색 선 테두리 유지 + 컬러 강조 */
-    .player-wrapper.has-active .member-layer.active {
-      filter:
-        drop-shadow(1px 0 0 #fff)
-        drop-shadow(-1px 0 0 #fff)
-        drop-shadow(0 1px 0 #fff)
-        drop-shadow(0 -1px 0 #fff)
-        drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
-      z-index: 10;
+    /* 실제 클릭을 받는 투명 영역 (멤버 위치에 맞춤) */
+    .hitbox {
+      position: absolute;
+      cursor: pointer;
+      z-index: 20;
+      /* 영역이 어디인지 확인하고 싶을 때 아래 주석을 푸세요 */
+      /* background: rgba(255, 0, 0, 0.2); */
     }
 
-    /* 영상 재생 팝업 창 (윈도우 95 스타일) */
+    .hitbox-louis  { left: 2%;  top: 15%; width: 52%; height: 42%; }
+    .hitbox-woojin { left: 10%; top: 48%; width: 38%; height: 45%; }
+    .hitbox-ryul   { left: 48%; top: 42%; width: 32%; height: 50%; }
+    .hitbox-ohyul  { left: 73%; top: 15%; width: 20%; height: 70%; }
+
+    /* 영상 재생 팝업 창 */
     .video-modal {
       display: none;
       position: fixed;
@@ -158,13 +160,20 @@
 </head>
 <body>
 
-  <!-- 메인 플레이어 (bg.png + 멤버 누끼) -->
   <div class="player-wrapper" id="playerWrapper">
     <img src="images/bg.png" alt="배경" class="bg-layer">
-    <img src="images/lngshot_louis.png" alt="LOUIS" class="member-layer" data-member="louis">
-    <img src="images/lngshot_woojin.png" alt="WOOJIN" class="member-layer" data-member="woojin">
-    <img src="images/lngshot_ryul.png" alt="RYUL" class="member-layer" data-member="ryul">
-    <img src="images/lngshot_ohyul.png" alt="OHYUL" class="member-layer" data-member="ohyul">
+
+    <!-- 시각 효과용 멤버 이미지 -->
+    <img src="images/lngshot_louis.png"  alt="LOUIS"  class="member-layer" id="img-louis">
+    <img src="images/lngshot_woojin.png" alt="WOOJIN" class="member-layer" id="img-woojin">
+    <img src="images/lngshot_ryul.png"   alt="RYUL"   class="member-layer" id="img-ryul">
+    <img src="images/lngshot_ohyul.png"  alt="OHYUL"  class="member-layer" id="img-ohyul">
+
+    <!-- 투명 클릭 영역 -->
+    <div class="hitbox hitbox-louis"  data-member="louis"></div>
+    <div class="hitbox hitbox-woojin" data-member="woojin"></div>
+    <div class="hitbox hitbox-ryul"   data-member="ryul"></div>
+    <div class="hitbox hitbox-ohyul"  data-member="ohyul"></div>
   </div>
 
   <!-- 영상 재생 팝업 -->
@@ -180,7 +189,7 @@
   </div>
 
   <script>
-    // 멤버별 영상 목록 (videos 폴더 안의 실제 파일명과 똑같이 맞춰주세요!)
+    // 멤버별 영상 목록 (실제 파일명과 똑같이 맞춰주세요)
     const videoList = {
       louis: [
         "videos/louis_01.mp4",
@@ -201,6 +210,7 @@
     };
 
     const playerWrapper = document.getElementById("playerWrapper");
+    const hitboxes = document.querySelectorAll(".hitbox");
     const memberLayers = document.querySelectorAll(".member-layer");
     const videoModal = document.getElementById("videoModal");
     const modalBackdrop = document.getElementById("modalBackdrop");
@@ -208,24 +218,46 @@
     const videoPlayer = document.getElementById("videoPlayer");
     const closeModalBtn = document.getElementById("closeModalBtn");
 
+    function updateFocusState() {
+      const anyHovered = document.querySelector(".member-layer.hovered");
+      const anyActive = document.querySelector(".member-layer.active");
+      if (anyHovered || anyActive) {
+        playerWrapper.classList.add("has-focus");
+      } else {
+        playerWrapper.classList.remove("has-focus");
+      }
+    }
+
     function closeVideoModal() {
       videoPlayer.pause();
       videoPlayer.removeAttribute("src");
       videoPlayer.load();
       videoModal.classList.remove("show");
       modalBackdrop.classList.remove("show");
-      playerWrapper.classList.remove("has-active");
       memberLayers.forEach(m => m.classList.remove("active"));
+      updateFocusState();
     }
 
-    memberLayers.forEach(layer => {
-      layer.addEventListener("click", () => {
-        const memberKey = layer.dataset.member;
+    hitboxes.forEach(box => {
+      const memberKey = box.dataset.member;
+      const targetImg = document.getElementById("img-" + memberKey);
+
+      box.addEventListener("mouseenter", () => {
+        targetImg.classList.add("hovered");
+        updateFocusState();
+      });
+
+      box.addEventListener("mouseleave", () => {
+        targetImg.classList.remove("hovered");
+        updateFocusState();
+      });
+
+      box.addEventListener("click", () => {
         const videos = videoList[memberKey];
 
-        playerWrapper.classList.add("has-active");
         memberLayers.forEach(m => m.classList.remove("active"));
-        layer.classList.add("active");
+        targetImg.classList.add("active");
+        updateFocusState();
 
         if (!videos || videos.length === 0) {
           alert(memberKey.toUpperCase() + " 영상이 등록되지 않았습니다.");
