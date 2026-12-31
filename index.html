@@ -259,6 +259,7 @@
         { title: "오케이 나 크게 시작할게", url: R2_URL + "louis_09.mp4" },
         { title: "매일 누나 생각나..", url: R2_URL + "louis_10.mp4" },
         { title: "Good girl", url: R2_URL + "louis_11.mp4" },
+        { title: "이 형 또 시작이네", url: R2_URL + "louis_12.mp4" },
       ],
       woojin: [
         { title: "문워킨 댄브는 감동이 있음", url: R2_URL + "woojin_01.mp4" },
@@ -271,6 +272,7 @@
         { title: "진짜 쫀 더기", url: R2_URL + "woojin_08.mp4" },
         { title: "우리가 너무 멋있어서 사람들이 떠나", url: R2_URL + "woojin_09.mp4" },
         { title: "오율의 그녀", url: R2_URL + "woojin_10.mp4" },
+        { title: "입술터진영상", url: R2_URL + "woojin_11.mp4" },
       ],
       ryul: [
         { title: "좋은맘으로", url: R2_URL + "ryul_01.mp4" },
@@ -297,6 +299,7 @@
         { title: "오지마", url: R2_URL + "ohyul_09.mp4" },
         { title: "하나둘셋 샷티야~!", url: R2_URL + "ohyul_10.mp4" },
         { title: "TNT니까", url: R2_URL + "ohyul_11.mp4" },
+        { title: "살몬킹", url: R2_URL + "ohyul_12.mp4" },
       ]
     };
 
@@ -308,6 +311,26 @@
     const modalTitle = document.getElementById("modalTitle");
     const videoPlayer = document.getElementById("videoPlayer");
     const closeModalBtn = document.getElementById("closeModalBtn");
+
+    // 멤버별로 안 본 영상 인덱스를 저장하는 객체
+    const remainingVideos = {};
+
+    function getNextRandomVideo(memberKey) {
+      const videos = videoList[memberKey];
+      if (!videos || videos.length === 0) return null;
+
+      // 아직 목록이 없거나 다 봤으면 0부터 끝까지 인덱스 다시 채우기
+      if (!remainingVideos[memberKey] || remainingVideos[memberKey].length === 0) {
+        remainingVideos[memberKey] = videos.map((_, index) => index);
+      }
+
+      // 남은 인덱스 중에서 랜덤으로 하나 뽑고 목록에서 제거
+      const queue = remainingVideos[memberKey];
+      const randomPos = Math.floor(Math.random() * queue.length);
+      const selectedIndex = queue.splice(randomPos, 1)[0];
+
+      return videos[selectedIndex];
+    }
 
     function updateFocusState() {
       const anyHovered = document.querySelector(".member-layer.hovered");
@@ -344,19 +367,16 @@
       });
 
       box.addEventListener("click", () => {
-        const videos = videoList[memberKey];
+        const selectedVideo = getNextRandomVideo(memberKey);
 
         memberLayers.forEach(m => m.classList.remove("active"));
         targetImg.classList.add("active");
         updateFocusState();
 
-        if (!videos || videos.length === 0) {
+        if (!selectedVideo) {
           alert(memberKey.toUpperCase() + " 영상이 등록되지 않았습니다.");
           return;
         }
-
-        const randomIndex = Math.floor(Math.random() * videos.length);
-        const selectedVideo = videos[randomIndex];
 
         modalTitle.textContent = memberKey.toUpperCase() + " - " + selectedVideo.title;
         videoPlayer.src = selectedVideo.url;
