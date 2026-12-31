@@ -26,6 +26,11 @@
 
     body {
       background-color: #3a3a3a;
+      background-image: url("images/wallpaper.png"); /* 실제 파일명으로 변경 */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -184,8 +189,14 @@
       display: block;
     }
 
-    /* 모바일 / 인앱 브라우저 조정: 위에서부터 배치하여 하단 바에 안 밀리게 */
+    /* 모바일 / 인앱 브라우저 조정 */
     @media (max-width: 768px) {
+      body {
+        background-attachment: scroll; /* 모바일에서 배경 과도한 확대/깨짐 방지 */
+        background-size: cover;
+        background-position: center;
+      }
+
       .video-modal {
         top: 10%;
         transform: translate(-50%, 0);
