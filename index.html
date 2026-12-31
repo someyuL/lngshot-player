@@ -10,12 +10,12 @@
   <meta property="og:url" content="https://someyul.github.io/lngshot-player/">
   <meta property="og:title" content="2026 LNGSHOT PLAYER">
   <meta property="og:description" content="멤버를 클릭해 랜덤 영상을 감상해 보세요.">
-  <meta property="og:image" content="https://someyul.github.io/lngshot-player/images/thumb.png">
+  <meta property="og:image" content="https://someyul.github.io/lngshot-player/images/thumb2.png">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2026 LNGSHOT PLAYER">
   <meta name="twitter:description" content="멤버를 클릭해 랜덤 영상을 감상해 보세요.">
-  <meta name="twitter:image" content="https://someyul.github.io/lngshot-player/images/thumb.png">
+  <meta name="twitter:image" content="https://someyul.github.io/lngshot-player/images/thumb2.png">
 
   <style>
     * {
@@ -166,6 +166,19 @@
 
     .modal-backdrop.show {
       display: block;
+    }
+
+    /* 모바일 / 인앱 브라우저에서 팝업창을 위쪽으로 올려 하단 바에 안 가리게 조정 */
+    @media (max-width: 768px) {
+      .video-modal {
+        top: 18%;
+        transform: translate(-50%, 0);
+        width: 94vw;
+      }
+
+      .modal-body video {
+        max-height: 50vh;
+      }
     }
   </style>
 </head>
