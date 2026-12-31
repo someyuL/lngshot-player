@@ -90,15 +90,15 @@
     .hitbox-ryul   { left: 48%; top: 42%; width: 32%; height: 50%; }
     .hitbox-ohyul  { left: 73%; top: 15%; width: 20%; height: 70%; }
 
-    /* 영상 재생 팝업 창 */
+    /* 영상 재생 팝업 창 (가로/세로 영상 비율 자동 맞춤) */
     .video-modal {
       display: none;
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 90vw;
-      max-width: 720px;
+      width: fit-content;
+      max-width: 90vw;
       background-color: #c0c0c0;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
@@ -122,6 +122,7 @@
       align-items: center;
       font-size: 13px;
       font-weight: bold;
+      gap: 12px;
     }
 
     .modal-close-btn {
@@ -139,10 +140,11 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .modal-body {
-      padding: 6px;
+      padding: 0;
       background: #000;
       display: flex;
       justify-content: center;
@@ -150,7 +152,9 @@
     }
 
     .modal-body video {
-      width: 100%;
+      width: auto;
+      height: auto;
+      max-width: 85vw;
       max-height: 70vh;
       display: block;
       outline: none;
@@ -171,13 +175,15 @@
     /* 모바일 / 인앱 브라우저에서 팝업창을 위쪽으로 올려 하단 바에 안 가리게 조정 */
     @media (max-width: 768px) {
       .video-modal {
-        top: 18%;
+        top: 15%;
         transform: translate(-50%, 0);
-        width: 94vw;
+        width: fit-content;
+        max-width: 94vw;
       }
 
       .modal-body video {
-        max-height: 50vh;
+        max-width: 88vw;
+        max-height: 55vh;
       }
     }
   </style>
@@ -213,56 +219,60 @@
   </div>
 
   <script>
-    // 멤버별 영상 목록 (실제 파일명과 똑같이 맞춰주세요)
+    const R2_URL = "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/";
+
+    // 멤버별 영상 목록 (title: 화면에 표시할 제목, url: 영상 파일 주소)
     const videoList = {
       louis: [
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/louis_01.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/louis_02.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_03.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_04.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_05.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_06.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_07.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_08.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_09.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_10.mp4"
+        { title: "LOVE", url: R2_URL + "louis_01.mp4" },
+        { title: "그만찍어 브로ㅠ", url: R2_URL + "louis_02.mp4" },
+        { title: "청순 프남", url: R2_URL + "louis_03.mp4" },
+        { title: "루이야 스마일", url: R2_URL + "louis_04.mp4" },
+        { title: "다이죠 브이데쇼", url: R2_URL + "louis_05.mp4" },
+        { title: "이 모자 또쓰자", url: R2_URL + "louis_06.mp4" },
+        { title: "식사는하셨는지요 전하", url: R2_URL + "louis_07.mp4" },
+        { title: "beep beep", url: R2_URL + "louis_08.mp4" },
+        { title: "오케이 나 크게 시작할게", url: R2_URL + "louis_09.mp4" },
+        { title: "매일 누나 생각나..", url: R2_URL + "louis_10.mp4" },
+        { title: "Good girl", url: R2_URL + "louis_11.mp4" },
       ],
       woojin: [
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_01.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_02.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_03.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_04.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_05.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_06.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_07.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_08.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_09.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/woojin_10.mp4"
+        { title: "문워킨 댄브는 감동이 있음", url: R2_URL + "woojin_01.mp4" },
+        { title: "여자박탈 당하는 영상", url: R2_URL + "woojin_02.mp4" },
+        { title: "새깅일타강사", url: R2_URL + "woojin_03.mp4" },
+        { title: "졸귀쮜얌~", url: R2_URL + "woojin_04.mp4" },
+        { title: "you~ S2", url: R2_URL + "woojin_05.mp4" },
+        { title: "생머리+흰셔츠+춤=극락", url: R2_URL + "woojin_06.mp4" },
+        { title: "우진이 청춘", url: R2_URL + "woojin_07.mp4" },
+        { title: "진짜 쫀 더기", url: R2_URL + "woojin_08.mp4" },
+        { title: "우리가 너무 멋있어서 사람들이 떠나", url: R2_URL + "woojin_09.mp4" },
+        { title: "오율의 그녀", url: R2_URL + "woojin_10.mp4" },
       ],
       ryul: [
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_01.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_02.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_03.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_04.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_05.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_06.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_07.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_08.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_09.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ryul_10.mp4"
-        
+        { title: "좋은맘으로", url: R2_URL + "ryul_01.mp4" },
+        { title: "피아노 선출 김률", url: R2_URL + "ryul_02.mp4" },
+        { title: "대표님 위고비 오셨다고", url: R2_URL + "ryul_03.mp4" },
+        { title: "촬영중단할게요", url: R2_URL + "ryul_04.mp4" },
+        { title: "끝까지 밀어붙여 RYUL Style", url: R2_URL + "ryul_05.mp4" },
+        { title: "희극인 회비내셈", url: R2_URL + "ryul_06.mp4" },
+        { title: "뭐야 어떤남자 모비앞에서 울고있어;", url: R2_URL + "ryul_07.mp4" },
+        { title: "장산범 김률", url: R2_URL + "ryul_08.mp4" },
+        { title: "야마개쩌는 김률 랩", url: R2_URL + "ryul_09.mp4" },
+        { title: "개잘생겼다", url: R2_URL + "ryul_10.mp4" },
+        { title: "오메", url: R2_URL + "ryul_11.mp4" },
       ],
       ohyul: [
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_01.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_02.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_03.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_04.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_05.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_06.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_07.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_08.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_09.mp4",
-        "https://pub-3e24a65035c446df826b62b4ab4f97ff.r2.dev/ohyul_10.mp4"
+        { title: "nothin' on you", url: R2_URL + "ohyul_01.mp4" },
+        { title: "boyfriend", url: R2_URL + "ohyul_02.mp4" },
+        { title: "섹다마 가죽셋업", url: R2_URL + "ohyul_03.mp4" },
+        { title: "먹짱 권오율", url: R2_URL + "ohyul_04.mp4" },
+        { title: "이거 내 레전드야", url: R2_URL + "ohyul_05.mp4" },
+        { title: "이건 다 죽으라는거죠?", url: R2_URL + "ohyul_06.mp4" },
+        { title: "틀면 10번 봐야하는 영상", url: R2_URL + "ohyul_07.mp4" },
+        { title: "찌릿찌릿한 늑낌", url: R2_URL + "ohyul_08.mp4" },
+        { title: "오지마", url: R2_URL + "ohyul_09.mp4" },
+        { title: "하나둘셋 샷티야~!", url: R2_URL + "ohyul_10.mp4" },
+        { title: "TNT니까", url: R2_URL + "ohyul_11.mp4" },
       ]
     };
 
@@ -324,8 +334,8 @@
         const randomIndex = Math.floor(Math.random() * videos.length);
         const selectedVideo = videos[randomIndex];
 
-        modalTitle.textContent = memberKey.toUpperCase() + " - " + selectedVideo.split("/").pop();
-        videoPlayer.src = selectedVideo;
+        modalTitle.textContent = memberKey.toUpperCase() + " - " + selectedVideo.title;
+        videoPlayer.src = selectedVideo.url;
         videoModal.classList.add("show");
         modalBackdrop.classList.add("show");
         videoPlayer.play().catch(() => {});
