@@ -30,6 +30,7 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: "MS Sans Serif", Tahoma, "Malgun Gothic", sans-serif;
       overflow: hidden;
     }
@@ -90,7 +91,7 @@
     .hitbox-ryul   { left: 48%; top: 42%; width: 32%; height: 50%; }
     .hitbox-ohyul  { left: 73%; top: 15%; width: 20%; height: 70%; }
 
-    /* 영상 재생 팝업 창 (가로/세로 영상 비율 자동 맞춤) */
+    /* 영상 재생 팝업 창 (가로/세로 비율 자동 맞춤 & 하단 잘림 방지) */
     .video-modal {
       display: none;
       position: fixed;
@@ -98,7 +99,10 @@
       left: 50%;
       transform: translate(-50%, -50%);
       width: fit-content;
-      max-width: 90vw;
+      min-width: 260px;
+      max-width: 92vw;
+      max-height: 90dvh;
+      flex-direction: column;
       background-color: #c0c0c0;
       border-top: 2px solid #ffffff;
       border-left: 2px solid #ffffff;
@@ -110,7 +114,7 @@
     }
 
     .video-modal.show {
-      display: block;
+      display: flex;
     }
 
     .title-bar {
@@ -122,7 +126,15 @@
       align-items: center;
       font-size: 13px;
       font-weight: bold;
-      gap: 12px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 긴 제목 한 줄 말줄임 처리 (전체 다 보고 싶으면 이 블록 삭제) */
+    #modalTitle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .modal-close-btn {
@@ -149,13 +161,15 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      overflow: hidden;
+      min-height: 0;
     }
 
     .modal-body video {
       width: auto;
       height: auto;
-      max-width: 85vw;
-      max-height: 70vh;
+      max-width: 88vw;
+      max-height: 75dvh;
       display: block;
       outline: none;
     }
@@ -172,18 +186,18 @@
       display: block;
     }
 
-    /* 모바일 / 인앱 브라우저에서 팝업창을 위쪽으로 올려 하단 바에 안 가리게 조정 */
+    /* 모바일 / 인앱 브라우저 조정 */
     @media (max-width: 768px) {
       .video-modal {
-        top: 15%;
-        transform: translate(-50%, 0);
         width: fit-content;
+        min-width: 240px;
         max-width: 94vw;
+        max-height: 85dvh;
       }
 
       .modal-body video {
-        max-width: 88vw;
-        max-height: 55vh;
+        max-width: 90vw;
+        max-height: 70dvh;
       }
     }
   </style>
@@ -214,7 +228,7 @@
       <button class="modal-close-btn" id="closeModalBtn">×</button>
     </div>
     <div class="modal-body">
-      <video id="videoPlayer" controls playsinline></video>
+      <video id="videoPlayer" controls playsinline loop></video>
     </div>
   </div>
 
